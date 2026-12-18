@@ -18,7 +18,7 @@ import { CreateOrderItemCard } from "./CreateOrderItemCard";
 import { CustomerSelect } from "./CustomerSelect";
 import { OrderDatePicker } from "./OrderDatePicker";
 
-function pickFirstPresent(...values: unknown[]) {
+function pickFirstPresent<T>(...values: T[]): T | undefined {
   return values.find(
     (value) =>
       value !== undefined && value !== null && String(value).trim() !== "",
@@ -94,7 +94,6 @@ export default function CreateOrderForm() {
   const [items, setItems] = useState<CreateOrderItemInput[]>([
     getEmptyOrderItem(),
   ]);
-  const [showDetails, setShowDetails] = useState<Record<number, boolean>>({});
   const [openProductDialog, setOpenProductDialog] = useState(false);
   const [openCreateUserDialog, setOpenCreateUserDialog] = useState(false);
   const [activeEditIndex, setActiveEditIndex] = useState<number | null>(null);
@@ -119,19 +118,6 @@ export default function CreateOrderForm() {
   const removeItem = (index: number) => {
     trigger("medium");
     setItems((prev) => prev.filter((_, itemIndex) => itemIndex !== index));
-    setShowDetails((prev) => {
-      const updatedVisibility = { ...prev };
-      delete updatedVisibility[index];
-      return updatedVisibility;
-    });
-  };
-
-  const toggleDetails = (index: number) => {
-    trigger("light");
-    setShowDetails((prev) => ({
-      ...prev,
-      [index]: !prev[index],
-    }));
   };
 
   const handleOpenProductDialog = (index: number) => {
@@ -282,8 +268,6 @@ export default function CreateOrderForm() {
               item={item}
               index={index}
               canRemove={items.length > 1}
-              showDetails={!!showDetails[index]}
-              onToggleDetails={toggleDetails}
               onOpenProductDialog={handleOpenProductDialog}
               onRemoveItem={removeItem}
               onInputChange={handleInputChange}

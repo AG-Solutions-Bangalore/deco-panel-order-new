@@ -1,14 +1,12 @@
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
-import { ChevronDown, ChevronUp, Trash2 } from "lucide-react";
+import { Trash2 } from "lucide-react";
 import type { CreateOrderItemInput } from "../types";
 
 interface CreateOrderItemCardProps {
   item: CreateOrderItemInput;
   index: number;
   canRemove: boolean;
-  showDetails: boolean;
-  onToggleDetails: (index: number) => void;
   onOpenProductDialog: (index: number) => void;
   onRemoveItem: (index: number) => void;
   onInputChange: (
@@ -44,8 +42,6 @@ export function CreateOrderItemCard({
   item,
   index,
   canRemove,
-  showDetails,
-  onToggleDetails,
   onOpenProductDialog,
   onRemoveItem,
   onInputChange,
@@ -64,7 +60,7 @@ export function CreateOrderItemCard({
               readOnly
               value={
                 item.orders_sub_product_id
-                  ? `Product ID: ${item.orders_sub_product_id}`
+                  ? item.orders_sub_sub_catg_id || "Change Product"
                   : ""
               }
               onClick={() => onOpenProductDialog(index)}
@@ -112,38 +108,18 @@ export function CreateOrderItemCard({
           </div>
 
           {item.orders_sub_product_id && (
-            <>
-              <Button
-                type="button"
-                variant="ghost"
-                onClick={() => onToggleDetails(index)}
-                className="w-full flex items-center justify-center gap-1.5 py-2 px-3 border border-border bg-background rounded-xl text-text-muted hover:text-text cursor-pointer transition-all"
-              >
-                <span className="text-xs font-semibold">
-                  {showDetails ? "Hide Product Specs" : "Show Product Specs"}
-                </span>
-                {showDetails ? (
-                  <ChevronUp className="size-4" />
-                ) : (
-                  <ChevronDown className="size-4" />
-                )}
-              </Button>
-
-              {showDetails && (
-                <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 p-3 bg-muted/20 border border-border/50 rounded-xl animate-in duration-200">
-                  {productSpecs.map((spec) => (
-                    <div key={spec.label} className="flex flex-col gap-0.5">
-                      <span className="text-[10px] font-bold text-text-muted uppercase tracking-wide">
-                        {spec.label}
-                      </span>
-                      <span className="text-xs font-bold text-text">
-                        {spec.val || "-"}
-                      </span>
-                    </div>
-                  ))}
+            <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 p-3 bg-muted/20 border border-border/50 rounded-xl animate-in duration-200">
+              {productSpecs.map((spec) => (
+                <div key={spec.label} className="flex flex-col gap-0.5">
+                  <span className="text-[10px] font-bold text-text-muted uppercase tracking-wide">
+                    {spec.label}
+                  </span>
+                  <span className="text-xs font-bold text-text">
+                    {spec.val || "-"}
+                  </span>
                 </div>
-              )}
-            </>
+              ))}
+            </div>
           )}
         </div>
 
@@ -156,7 +132,7 @@ export function CreateOrderItemCard({
                 readOnly
                 value={
                   item.orders_sub_product_id
-                    ? `ID: ${item.orders_sub_product_id}`
+                    ? item.orders_sub_sub_catg_id || "Change Product"
                     : ""
                 }
                 onClick={() => onOpenProductDialog(index)}
