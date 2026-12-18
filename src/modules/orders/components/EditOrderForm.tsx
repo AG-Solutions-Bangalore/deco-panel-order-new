@@ -13,7 +13,6 @@ import {
   Plus,
   Trash2,
   ChevronDown,
-  ChevronUp,
   Calendar as CalendarIcon,
   User,
   ArrowLeft,
@@ -38,7 +37,7 @@ interface EditOrderFormProps {
   orderId: string;
 }
 
-function pickFirstPresent(...values: unknown[]) {
+function pickFirstPresent<T>(...values: T[]): T | undefined {
   return values.find(
     (value) =>
       value !== undefined && value !== null && String(value).trim() !== "",
@@ -84,9 +83,6 @@ export default function EditOrderForm({ orderId }: EditOrderFormProps) {
   // Dialog State
   const [openProductDialog, setOpenProductDialog] = useState(false);
   const [activeEditIndex, setActiveEditIndex] = useState<number | null>(null);
-
-  // Accordion Details State for Mobile View
-  const [showDetails, setShowDetails] = useState<Record<number, boolean>>({});
 
   // Dropdown States for Customer Select
   const [openUserDropdown, setOpenUserDropdown] = useState(false);
@@ -234,20 +230,9 @@ export default function EditOrderForm({ orderId }: EditOrderFormProps) {
     }
 
     setItems(items.filter((_, i) => i !== indexToDelete));
-    const updatedVisibility = { ...showDetails };
-    delete updatedVisibility[indexToDelete];
-    setShowDetails(updatedVisibility);
 
     setIndexToDelete(null);
     setDeleteConfirmOpen(false);
-  };
-
-  const toggleDetails = (index: number) => {
-    trigger("light");
-    setShowDetails((prev) => ({
-      ...prev,
-      [index]: !prev[index],
-    }));
   };
 
   const handleOpenProductDialog = (index: number) => {
@@ -528,7 +513,7 @@ export default function EditOrderForm({ orderId }: EditOrderFormProps) {
                       readOnly
                       value={
                         item.orders_sub_product_id
-                          ? `Product ID: ${item.orders_sub_product_id}`
+                          ? item.orders_sub_sub_catg_id || "Change Product"
                           : ""
                       }
                       onClick={() => handleOpenProductDialog(index)}
@@ -576,45 +561,25 @@ export default function EditOrderForm({ orderId }: EditOrderFormProps) {
                   </div>
 
                   {item.orders_sub_product_id && (
-                    <>
-                      <Button
-                        type="button"
-                        variant="ghost"
-                        onClick={() => toggleDetails(index)}
-                        className="w-full flex items-center justify-center gap-1.5 py-2 px-3 border border-border bg-background rounded-xl text-text-muted hover:text-text cursor-pointer transition-all"
-                      >
-                        <span className="text-xs font-semibold">
-                          {showDetails[index] ? "Hide Product Specs" : "Show Product Specs"}
-                        </span>
-                        {showDetails[index] ? (
-                          <ChevronUp className="size-4" />
-                        ) : (
-                          <ChevronDown className="size-4" />
-                        )}
-                      </Button>
-
-                      {showDetails[index] && (
-                        <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 p-3 bg-muted/20 border border-border/50 rounded-xl animate-in duration-200">
-                          {[
-                            { label: "Category", val: item.orders_sub_catg_id },
-                            { label: "Sub Category", val: item.orders_sub_sub_catg_id },
-                            { label: "Brand", val: item.orders_sub_brand },
-                            { label: "Thickness", val: item.orders_sub_thickness ? `${item.orders_sub_thickness} MM` : "" },
-                            { label: "Unit", val: item.orders_sub_unit },
-                            { label: "Size", val: item.orders_sub_size1 ? (item.orders_sub_size2 && Number(item.orders_sub_size2) > 0 ? `${item.orders_sub_size1}x${item.orders_sub_size2} ${item.orders_sub_size_unit || ""}` : `${item.orders_sub_size1} ${item.orders_sub_size_unit || ""}`) : "" },
-                          ].map((spec, sIdx) => (
-                            <div key={sIdx} className="flex flex-col gap-0.5">
-                              <span className="text-[10px] font-bold text-text-muted uppercase tracking-wide">
-                                {spec.label}
-                              </span>
-                              <span className="text-xs font-bold text-text">
-                                {spec.val || "—"}
-                              </span>
-                            </div>
-                          ))}
+                    <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 p-3 bg-muted/20 border border-border/50 rounded-xl animate-in duration-200">
+                      {[
+                        { label: "Category", val: item.orders_sub_catg_id },
+                        { label: "Sub Category", val: item.orders_sub_sub_catg_id },
+                        { label: "Brand", val: item.orders_sub_brand },
+                        { label: "Thickness", val: item.orders_sub_thickness ? `${item.orders_sub_thickness} MM` : "" },
+                        { label: "Unit", val: item.orders_sub_unit },
+                        { label: "Size", val: item.orders_sub_size1 ? (item.orders_sub_size2 && Number(item.orders_sub_size2) > 0 ? `${item.orders_sub_size1}x${item.orders_sub_size2} ${item.orders_sub_size_unit || ""}` : `${item.orders_sub_size1} ${item.orders_sub_size_unit || ""}`) : "" },
+                      ].map((spec, sIdx) => (
+                        <div key={sIdx} className="flex flex-col gap-0.5">
+                          <span className="text-[10px] font-bold text-text-muted uppercase tracking-wide">
+                            {spec.label}
+                          </span>
+                          <span className="text-xs font-bold text-text">
+                            {spec.val || "—"}
+                          </span>
                         </div>
-                      )}
-                    </>
+                      ))}
+                    </div>
                   )}
                 </div>
 
@@ -629,7 +594,7 @@ export default function EditOrderForm({ orderId }: EditOrderFormProps) {
                         readOnly
                         value={
                           item.orders_sub_product_id
-                            ? `ID: ${item.orders_sub_product_id}`
+                            ? item.orders_sub_sub_catg_id || "Change Product"
                             : ""
                         }
                         onClick={() => handleOpenProductDialog(index)}
